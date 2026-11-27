@@ -131,7 +131,17 @@ def clause_coverage(contracts: list[Contract]) -> dict[str, float]:
     Values between 0.0 and 1.0. This tells you which clauses are rare — and rare
     clauses are where your RAG system and your fine-tuned model will struggle.
     """
-    raise NotImplementedError
+
+    counts = Counter()
+    for c in contracts:                  # was: c = contracts[0]
+        for qa in c["qas"]:              # ← now indented 8 spaces
+            if qa["answers"]:            # ← 12
+                counts[category_of(qa)] += 1   # ← 16
+        coverage = {}
+    for category, count in counts.items():
+        coverage[category] = count / len(contracts)
+    return coverage
+    
 
 
 # ---------------------------------------------------------------------------
