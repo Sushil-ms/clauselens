@@ -182,8 +182,14 @@ def length_stats(contracts: list[Contract]) -> dict[str, int]:
     HINT: statistics.quantiles(values, n=100) gives 99 cut points; index 49 is
     p50, index 94 is p95.
     """
-    raise NotImplementedError
 
+    tokens = [len(c["text"]) // 4 for c in contracts]
+    cuts = statistics.quantiles(tokens, n=100)
+    return {
+        "p50": int(cuts[49]),
+        "p95": int(cuts[94]),
+        "max": max(tokens),
+    }
 
 # ---------------------------------------------------------------------------
 # Drill 6 — A leak-free, reproducible train/test split
@@ -198,6 +204,9 @@ def split_by_contract(
     your fine-tuned model "remembers" the contract and your eval numbers lie.
     Why a hash, not random.shuffle? Same split on every machine, every run, forever.
     """
+
+
+
     raise NotImplementedError
 
 
