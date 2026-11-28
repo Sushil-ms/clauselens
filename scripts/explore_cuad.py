@@ -154,7 +154,22 @@ def span_match_rate(contracts: list[Contract]) -> float:
     Backend habit: never trust a dataset's offsets until you've checked them.
     Later, your evals will compare retrieved chunks against these spans.
     """
-    raise NotImplementedError
+
+    matched = 0
+    total = 0
+    for c in contracts:
+        text = c["text"]
+        for qa in c["qas"]:
+            for ans in qa["answers"]:
+                total += 1
+                start = ans["answer_start"]
+
+                piece = c["text"][start:start + len(ans["text"])]          # TODO 1: cut the slice out of `text`
+
+                if piece == ans["text"]:              # TODO 2: does the slice match the answer?
+                    matched += 1
+
+    return matched / total if total > 0 else 0                       # TODO 3: the match rate
 
 
 # ---------------------------------------------------------------------------
