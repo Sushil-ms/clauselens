@@ -205,9 +205,16 @@ def split_by_contract(
     Why a hash, not random.shuffle? Same split on every machine, every run, forever.
     """
 
-
-
-    raise NotImplementedError
+    train = []
+    test = []
+    for c in contracts:
+        h = hashlib.sha256(c["title"].encode()).hexdigest()
+        bucket = int(h, 16) % 100
+        if bucket < test_fraction * 100:
+            test.append(c)
+        else:
+            train.append(c)
+    return train, test
 
 
 # ---------------------------------------------------------------------------
