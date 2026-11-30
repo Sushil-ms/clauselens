@@ -35,7 +35,6 @@ CUAD file shape (SQuAD format):
 
 from __future__ import annotations
 
-import re
 import statistics
 import sys
 from collections import Counter
@@ -54,15 +53,14 @@ def clause_coverage(contracts: list[Contract]) -> dict[str, float]:
     """
 
     counts = Counter()
-    for c in contracts:                  # was: c = contracts[0]
-        for qa in c["qas"]:              # ← now indented 8 spaces
-            if qa["answers"]:            # ← 12
-                counts[category_of(qa)] += 1   # ← 16
+    for c in contracts:  # was: c = contracts[0]
+        for qa in c["qas"]:  # ← now indented 8 spaces
+            if qa["answers"]:  # ← 12
+                counts[category_of(qa)] += 1  # ← 16
         coverage = {}
     for category, count in counts.items():
         coverage[category] = count / len(contracts)
     return coverage
-    
 
 
 # ---------------------------------------------------------------------------
@@ -79,18 +77,19 @@ def span_match_rate(contracts: list[Contract]) -> float:
     matched = 0
     total = 0
     for c in contracts:
-        text = c["text"]
         for qa in c["qas"]:
             for ans in qa["answers"]:
                 total += 1
                 start = ans["answer_start"]
 
-                piece = c["text"][start:start + len(ans["text"])]          # TODO 1: cut the slice out of `text`
+                piece = c["text"][
+                    start : start + len(ans["text"])
+                ]  # TODO 1: cut the slice out of `text`
 
-                if piece == ans["text"]:              # TODO 2: does the slice match the answer?
+                if piece == ans["text"]:  # TODO 2: does the slice match the answer?
                     matched += 1
 
-    return matched / total if total > 0 else 0                       # TODO 3: the match rate
+    return matched / total if total > 0 else 0  # TODO 3: the match rate
 
 
 # ---------------------------------------------------------------------------
@@ -112,6 +111,7 @@ def length_stats(contracts: list[Contract]) -> dict[str, int]:
         "max": max(tokens),
     }
 
+
 # ---------------------------------------------------------------------------
 # Harness — don't edit below this line
 # ---------------------------------------------------------------------------
@@ -128,7 +128,7 @@ def _run(name, fn):
         return "FAIL"
 
 
-def main(path: str) -> None:
+def main(path: str) -> int:
     state: dict = {}
 
     def d1():
@@ -139,16 +139,26 @@ def main(path: str) -> None:
             and all(c["text"] and c["title"] for c in cs)
             and all(len(c["qas"]) == 41 for c in cs)
         )
-        return ok, f"{len(cs)} contracts, {len(cs[0]['qas']) if cs else 0} questions each (want 510 / 41)"
+        return (
+            ok,
+            f"{len(cs)} contracts, {len(cs[0]['qas']) if cs else 0} questions each (want 510 / 41)",
+        )
 
     def d2():
         cs = state["cs"]
         cats = {category_of(q) for c in cs for q in c["qas"]}
         state["cats"] = cats
-        fake = {"id": "weird_title_without_suffix", "question": 'Highlight ... related to "Governing Law" that ...', "answers": []}
+        fake = {
+            "id": "weird_title_without_suffix",
+            "question": 'Highlight ... related to "Governing Law" that ...',
+            "answers": [],
+        }
         fallback_ok = category_of(fake) == "Governing Law"
         ok = len(cats) == 41 and "Governing Law" in cats and fallback_ok
-        return ok, f"{len(cats)} categories (want 41), regex fallback {'works' if fallback_ok else 'BROKEN'}"
+        return (
+            ok,
+            f"{len(cats)} categories (want 41), regex fallback {'works' if fallback_ok else 'BROKEN'}",
+        )
 
     def d3():
         cov = clause_coverage(state["cs"])
@@ -165,7 +175,10 @@ def main(path: str) -> None:
     def d5():
         s = length_stats(state["cs"])
         ok = set(s) == {"p50", "p95", "max"} and s["p50"] <= s["p95"] <= s["max"]
-        return ok, f"~tokens per contract: p50 {s['p50']:,}, p95 {s['p95']:,}, max {s['max']:,}"
+        return (
+            ok,
+            f"~tokens per contract: p50 {s['p50']:,}, p95 {s['p95']:,}, max {s['max']:,}",
+        )
 
     def d6():
         cs = state["cs"]
@@ -174,8 +187,16 @@ def main(path: str) -> None:
         overlap = {c["title"] for c in tr} & {c["title"] for c in te}
         stable = [c["title"] for c in te] == [c["title"] for c in te2]
         frac = len(te) / len(cs)
-        ok = not overlap and stable and len(tr) + len(te) == len(cs) and 0.12 <= frac <= 0.28
-        return ok, f"train {len(tr)} / test {len(te)} ({frac:.0%}), overlap {len(overlap)}, deterministic {stable}"
+        ok = (
+            not overlap
+            and stable
+            and len(tr) + len(te) == len(cs)
+            and 0.12 <= frac <= 0.28
+        )
+        return (
+            ok,
+            f"train {len(tr)} / test {len(te)} ({frac:.0%}), overlap {len(overlap)}, deterministic {stable}",
+        )
 
     results = []
     for name, fn in [
@@ -193,10 +214,16 @@ def main(path: str) -> None:
         results.append(_run(name, fn))
 
     c = Counter(results)
-    print(f"\n{c['PASS']}/6 PASS · {c['FAIL']} FAIL · {c['TODO']} TODO · {c['SKIP']} SKIP")
+    print(
+        f"\n{c['PASS']}/6 PASS · {c['FAIL']} FAIL · {c['TODO']} TODO · {c['SKIP']} SKIP"
+    )
     if c["PASS"] == 6:
-        print("Day 1 done. Paste the output to Claude: the numbers decide Day 2's chunking design.")
+        print(
+            "Day 1 done. Paste the output to Claude: the numbers decide Day 2's chunking design."
+        )
+        return 0
+    return 1
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "data/CUADv1.json")
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "data/CUADv1.json"))

@@ -9,7 +9,11 @@ TOY_CONTRACTS = [_contract(f"Toy_Contract_{i}") for i in range(50)]
 
 
 def test_category_of_uses_id_suffix():
-    qa = {"id": "AcmeCorp_Supply_Agreement__Governing Law", "question": "irrelevant", "answers": []}
+    qa = {
+        "id": "AcmeCorp_Supply_Agreement__Governing Law",
+        "question": "irrelevant",
+        "answers": [],
+    }
     assert category_of(qa) == "Governing Law"
 
 
@@ -28,9 +32,14 @@ def test_split_is_deterministic():
     assert [c["title"] for c in train1] == [c["title"] for c in train2]
     assert [c["title"] for c in test1] == [c["title"] for c in test2]
 
+
 def test_category_of_strips_whitespace():
     from_id = {"id": "X__ Governing Law ", "question": "", "answers": []}
-    from_question = {"id": "no_suffix", "question": 'related to " Non-Compete " here', "answers": []}
+    from_question = {
+        "id": "no_suffix",
+        "question": 'related to " Non-Compete " here',
+        "answers": [],
+    }
 
     assert category_of(from_id) == "Governing Law"
     assert category_of(from_question) == "Non-Compete"
