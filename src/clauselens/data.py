@@ -23,20 +23,16 @@ class Contract(TypedDict):
 # Drill 1 — Load the file into a flat, typed shape
 # ---------------------------------------------------------------------------
 def load_contracts(path: str) -> list[Contract]:
+    with open(path, encoding="utf-8") as f:
+        raw = json.load(f)
 
-        with open(path,encoding="utf-8") as f:
-            raw=json.load(f)
-
-        contracts:list[Contract]=[]
-
-        for entry in raw["data"]:
-            paragraphs=entry["paragraphs"]
-            text="\n".join(p["context"] for p in paragraphs)
-            qas=[qa for p in paragraphs for qa in p["qas"]]
-            contracts.append({"title":entry["title"],"text":text,"qas":qas})
-           
-        return contracts
-        
+    contracts: list[Contract] = []
+    for entry in raw["data"]:
+        paragraphs = entry["paragraphs"]
+        text = "\n".join(p["context"] for p in paragraphs)
+        qas = [qa for p in paragraphs for qa in p["qas"]]
+        contracts.append({"title": entry["title"], "text": text, "qas": qas})
+    return contracts
 
 
 
@@ -60,15 +56,12 @@ def category_of(qa: QA) -> str:
 
     Two sources of truth: the id ends with "__<Category>", and the question
     contains the category in double quotes. Use the id first, the question as a
-    fallback (regex). Strip whitespace.
+    fallback. Strip whitespace.
     """
-
-    qa_id=qa["id"]
+    qa_id = qa["id"]
     if "__" in qa_id:
-        return qa_id.split("__")[-1]
-
-    return qa["question"].split('"')[1]
-
+        return qa_id.split("__")[-1].strip()
+    return qa["question"].split('"')[1].strip()
 
 
 

@@ -28,6 +28,13 @@ def test_split_is_deterministic():
     assert [c["title"] for c in train1] == [c["title"] for c in train2]
     assert [c["title"] for c in test1] == [c["title"] for c in test2]
 
+def test_category_of_strips_whitespace():
+    from_id = {"id": "X__ Governing Law ", "question": "", "answers": []}
+    from_question = {"id": "no_suffix", "question": 'related to " Non-Compete " here', "answers": []}
+
+    assert category_of(from_id) == "Governing Law"
+    assert category_of(from_question) == "Non-Compete"
+
 
 def test_split_has_no_overlap_and_covers_every_contract():
     train, test = split_by_contract(TOY_CONTRACTS)
