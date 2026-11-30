@@ -35,14 +35,39 @@ hyperparameters on the test partition. See `CLAUDE.md` for the exact rules.
 Run from the repository root after setup:
 
 ```sh
-uv run --locked --extra dev pytest
+./scripts/verify.sh
+```
+
+This syncs locked development dependencies, checks Ruff formatting and linting,
+and runs all unit tests, including verification regression tests using synthetic
+data. It does not require CUAD. GitHub Actions runs this same command on pushes
+and pull requests using Python 3.12 and uv 0.11.1.
+
+Optionally include all six checks against the local CUAD dataset:
+
+```sh
+./scripts/verify.sh --cuad
+./scripts/verify.sh --cuad /path/to/CUADv1.json
+```
+
+The exploration script now exits successfully only when all six checks pass.
+Missing files, failed checks, unfinished checks, and skipped checks produce a
+nonzero exit status. You can also run it directly:
+
+```sh
 uv run --locked --extra dev python scripts/explore_cuad.py data/CUADv1.json
 ```
 
-The current baseline is five passing pytest tests and six passing dataset checks.
-Unit tests use synthetic data; the exploration command requires the local CUAD
-file. Inspect its output for `6/6 PASS`: the current script does not return a
-nonzero exit status when checks fail.
+To apply formatting or run individual checks:
+
+```sh
+uv run --locked --extra dev ruff format src scripts tests
+uv run --locked --extra dev ruff check src scripts tests
+uv run --locked --extra dev pytest
+```
+
+Ruff is pinned in the development extra. Checks cover project Python code and
+exclude the local dataset and upstream CUAD reference checkout.
 
 ## Development guidance
 

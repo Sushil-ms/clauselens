@@ -34,8 +34,6 @@ def load_contracts(path: str) -> list[Contract]:
         contracts.append({"title": entry["title"], "text": text, "qas": qas})
     return contracts
 
-
-
     # contracts: list[Contract] = []
     # for entry in raw["data"]:
     #     title = entry["title"]
@@ -45,7 +43,6 @@ def load_contracts(path: str) -> list[Contract]:
     #     contracts.append({"title": title, "text": text, "qas": qas})
 
     # return contracts
-
 
 
 # ---------------------------------------------------------------------------
@@ -63,19 +60,7 @@ def category_of(qa: QA) -> str:
         return qa_id.split("__")[-1].strip()
     return qa["question"].split('"')[1].strip()
 
-
-
-
-
     return qa["id"].split("__")[-1].strip()
-
-
-
-
-
-
-    
-
 
 
 # ---------------------------------------------------------------------------
