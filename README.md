@@ -6,8 +6,39 @@ Answers are intended to be evaluated against lawyer-labelled CUAD annotations.
 This is not legal advice.
 
 Currently implemented: CUAD loading, clause category extraction, a deterministic
-contract-level train/test split, and dataset integrity and exploration checks.
-Chunking, retrieval, and answer generation are not implemented yet.
+contract-level train/test split, offset-preserving fixed-size chunking, and dataset
+integrity and exploration checks. Retrieval and answer generation are not implemented yet.
+
+## Document chunking
+
+```python
+from clauselens.chunking import chunk_document
+
+chunks = chunk_document("contract-123", original_text, chunk_size=1000, overlap=200)
+assert all(c.text == original_text[c.start:c.end] for c in chunks)
+```
+
+Sizes and zero-based offsets count Python string characters; `end` is exclusive.
+The example parameters are illustrative, not tuned recommendations. Chunking uses
+only the document ID and source text, never questions, categories, or gold answers.
+The immutable typed `Chunk` stores `chunk_id`, `document_id`, `start`, `end`, and
+`text`. No whitespace normalization, trimming, padding, or newline conversion occurs.
+
+Chunks advance by `chunk_size - overlap`; the final chunk may be shorter, and
+processing stops when a chunk reaches the source end. Empty text returns no chunks.
+Size must be a positive integer and overlap an integer in `[0, chunk_size)`;
+booleans are rejected. A nonempty string document ID and string text are required.
+
+IDs use SHA-256 over a versioned JSON tuple containing the document ID, a SHA-256
+of the full UTF-8 source, and the start/end offsets. Identical inputs reproduce IDs
+across runs; source edits invalidate IDs even for unchanged slices. The same source
+span has the same ID across configurations. Callers must supply stable document IDs.
+
+Limitations: boundaries may cut words, clauses, or Unicode grapheme sequences.
+Character sizes do not enforce model token limits. Results are materialized in
+memory and overlap duplicates text. This milestone adds no retrieval, tokenization,
+clause-aware boundaries, or annotation-based chunk selection. Offsets refer to the
+exact supplied Python string, not original file bytes or PDF coordinates.
 
 ## Setup
 
