@@ -1,0 +1,401 @@
+{
+  "configuration": {
+    "chunk_sizes": [
+      500,
+      1000,
+      2000,
+      4000
+    ],
+    "overlap_percentages": [
+      0,
+      10,
+      20
+    ],
+    "overlap_rounding": "floor",
+    "validation_percent": 20
+  },
+  "created_at_utc": "2026-12-01T19:19:37.904261+00:00",
+  "dataset_sha256": "ed0b77d85bdf4014d7495800e8e4a70565b48ee6f8a2e5dca9cf8655dbf10eae",
+  "execution_seconds": 0.6995259999985137,
+  "git_sha": "f4c56587fc9982c85d6d27f0cb1e9410d280b3cf",
+  "partition": {
+    "fit_count": 335,
+    "held_out_rule": "int(sha256(title),16) % 100 < 20; excluded from evaluation",
+    "validation_count": 77,
+    "validation_rule": "int(sha256('clauselens-validation-v1\\0' + title),16) % 100 < validation_percent; original train only",
+    "validation_titles_sha256": "05aa0227bdc81fb17de05e2b8ecc23da2068b11491bad60ccb25c9b269a9c03d"
+  },
+  "python_version": "3.12.16",
+  "results": [
+    {
+      "chunk_size": 500,
+      "execution_seconds": 0.0898519580005086,
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.573900148294612,
+        "fully_contained": 1161,
+        "mean_best_overlap_fraction": 0.8742382540736718,
+        "not_fully_contained": 862,
+        "not_fully_contained_rate": 0.42609985170538806,
+        "partial_only": 862,
+        "partial_only_rate": 0.42609985170538806,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": 0,
+      "overlap_percent": 0,
+      "statistics": {
+        "chunk_count": 7708,
+        "chunks_per_document_max": 602,
+        "chunks_per_document_mean": 100.1038961038961,
+        "document_count": 77,
+        "length_max": 500,
+        "length_mean": 497.6148157758173,
+        "length_min": 4,
+        "length_p50": 500,
+        "length_p95": 500,
+        "total_chunk_characters": 3835615
+      }
+    },
+    {
+      "chunk_size": 500,
+      "execution_seconds": 0.09203541700117057,
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.6258032624814631,
+        "fully_contained": 1266,
+        "mean_best_overlap_fraction": 0.900438947506818,
+        "not_fully_contained": 757,
+        "not_fully_contained_rate": 0.3741967375185368,
+        "partial_only": 757,
+        "partial_only_rate": 0.3741967375185368,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": 50,
+      "overlap_percent": 10,
+      "statistics": {
+        "chunk_count": 8552,
+        "chunks_per_document_max": 669,
+        "chunks_per_document_mean": 111.06493506493507,
+        "document_count": 77,
+        "length_max": 500,
+        "length_mean": 498.05484097287183,
+        "length_min": 60,
+        "length_p50": 500,
+        "length_p95": 500,
+        "total_chunk_characters": 4259365
+      }
+    },
+    {
+      "chunk_size": 500,
+      "execution_seconds": 0.09579875000054017,
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.6633712308452793,
+        "fully_contained": 1342,
+        "mean_best_overlap_fraction": 0.9207947009064732,
+        "not_fully_contained": 681,
+        "not_fully_contained_rate": 0.33662876915472073,
+        "partial_only": 681,
+        "partial_only_rate": 0.33662876915472073,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": 100,
+      "overlap_percent": 20,
+      "statistics": {
+        "chunk_count": 9604,
+        "chunks_per_document_max": 752,
+        "chunks_per_document_mean": 124.72727272727273,
+        "document_count": 77,
+        "length_max": 500,
+        "length_mean": 498.5750728862974,
+        "length_min": 107,
+        "length_p50": 500,
+        "length_p95": 500,
+        "total_chunk_characters": 4788315
+      }
+    },
+    {
+      "chunk_size": 1000,
+      "execution_seconds": 0.040605583000797196,
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.749876421156698,
+        "fully_contained": 1517,
+        "mean_best_overlap_fraction": 0.9339443086473801,
+        "not_fully_contained": 506,
+        "not_fully_contained_rate": 0.25012357884330205,
+        "partial_only": 506,
+        "partial_only_rate": 0.25012357884330205,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": 0,
+      "overlap_percent": 0,
+      "statistics": {
+        "chunk_count": 3877,
+        "chunks_per_document_max": 301,
+        "chunks_per_document_mean": 50.35064935064935,
+        "document_count": 77,
+        "length_max": 1000,
+        "length_mean": 989.3255094144957,
+        "length_min": 8,
+        "length_p50": 1000,
+        "length_p95": 1000,
+        "total_chunk_characters": 3835615
+      }
+    },
+    {
+      "chunk_size": 1000,
+      "execution_seconds": 0.04784924999876239,
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.8210578348986654,
+        "fully_contained": 1661,
+        "mean_best_overlap_fraction": 0.9628572113283377,
+        "not_fully_contained": 362,
+        "not_fully_contained_rate": 0.17894216510133465,
+        "partial_only": 362,
+        "partial_only_rate": 0.17894216510133465,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": 100,
+      "overlap_percent": 10,
+      "statistics": {
+        "chunk_count": 4291,
+        "chunks_per_document_max": 335,
+        "chunks_per_document_mean": 55.72727272727273,
+        "document_count": 77,
+        "length_max": 1000,
+        "length_mean": 992.0799347471452,
+        "length_min": 104,
+        "length_p50": 1000,
+        "length_p95": 1000,
+        "total_chunk_characters": 4257015
+      }
+    },
+    {
+      "chunk_size": 1000,
+      "execution_seconds": 0.0494539999999688,
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.8625803262481463,
+        "fully_contained": 1745,
+        "mean_best_overlap_fraction": 0.9750037950321345,
+        "not_fully_contained": 278,
+        "not_fully_contained_rate": 0.13741967375185368,
+        "partial_only": 278,
+        "partial_only_rate": 0.13741967375185368,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": 200,
+      "overlap_percent": 20,
+      "statistics": {
+        "chunk_count": 4815,
+        "chunks_per_document_max": 376,
+        "chunks_per_document_mean": 62.532467532467535,
+        "document_count": 77,
+        "length_max": 1000,
+        "length_mean": 993.398753894081,
+        "length_min": 203,
+        "length_p50": 1000,
+        "length_p95": 1000,
+        "total_chunk_characters": 4783215
+      }
+    },
+    {
+      "chunk_size": 2000,
+      "execution_seconds": 0.022563333999642055,
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.8670291646070193,
+        "fully_contained": 1754,
+        "mean_best_overlap_fraction": 0.9671338005146022,
+        "not_fully_contained": 269,
+        "not_fully_contained_rate": 0.1329708353929807,
+        "partial_only": 269,
+        "partial_only_rate": 0.1329708353929807,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": 0,
+      "overlap_percent": 0,
+      "statistics": {
+        "chunk_count": 1958,
+        "chunks_per_document_max": 151,
+        "chunks_per_document_mean": 25.428571428571427,
+        "document_count": 77,
+        "length_max": 2000,
+        "length_mean": 1958.9453524004086,
+        "length_min": 8,
+        "length_p50": 2000,
+        "length_p95": 2000,
+        "total_chunk_characters": 3835615
+      }
+    },
+    {
+      "chunk_size": 2000,
+      "execution_seconds": 0.024951667001005262,
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.9327731092436975,
+        "fully_contained": 1887,
+        "mean_best_overlap_fraction": 0.98801042072523,
+        "not_fully_contained": 136,
+        "not_fully_contained_rate": 0.06722689075630252,
+        "partial_only": 136,
+        "partial_only_rate": 0.06722689075630252,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": 200,
+      "overlap_percent": 10,
+      "statistics": {
+        "chunk_count": 2161,
+        "chunks_per_document_max": 167,
+        "chunks_per_document_mean": 28.064935064935064,
+        "document_count": 77,
+        "length_max": 2000,
+        "length_mean": 1967.799629801018,
+        "length_min": 240,
+        "length_p50": 2000,
+        "length_p95": 2000,
+        "total_chunk_characters": 4252415
+      }
+    },
+    {
+      "chunk_size": 2000,
+      "execution_seconds": 0.028008584000417613,
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.9599604547701434,
+        "fully_contained": 1942,
+        "mean_best_overlap_fraction": 0.9944657073367307,
+        "not_fully_contained": 81,
+        "not_fully_contained_rate": 0.04003954522985665,
+        "partial_only": 81,
+        "partial_only_rate": 0.04003954522985665,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": 400,
+      "overlap_percent": 20,
+      "statistics": {
+        "chunk_count": 2415,
+        "chunks_per_document_max": 188,
+        "chunks_per_document_mean": 31.363636363636363,
+        "document_count": 77,
+        "length_max": 2000,
+        "length_mean": 1975.4927536231885,
+        "length_min": 422,
+        "length_p50": 2000,
+        "length_p95": 2000,
+        "total_chunk_characters": 4770815
+      }
+    },
+    {
+      "chunk_size": 4000,
+      "execution_seconds": 0.014432541000132915,
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.9248640632723678,
+        "fully_contained": 1871,
+        "mean_best_overlap_fraction": 0.9816479764436573,
+        "not_fully_contained": 152,
+        "not_fully_contained_rate": 0.07513593672763223,
+        "partial_only": 152,
+        "partial_only_rate": 0.07513593672763223,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": 0,
+      "overlap_percent": 0,
+      "statistics": {
+        "chunk_count": 999,
+        "chunks_per_document_max": 76,
+        "chunks_per_document_mean": 12.974025974025974,
+        "document_count": 77,
+        "length_max": 4000,
+        "length_mean": 3839.4544544544547,
+        "length_min": 8,
+        "length_p50": 4000,
+        "length_p95": 4000,
+        "total_chunk_characters": 3835615
+      }
+    },
+    {
+      "chunk_size": 4000,
+      "execution_seconds": 0.01472845900025277,
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.9807217004448838,
+        "fully_contained": 1984,
+        "mean_best_overlap_fraction": 0.9973774477071558,
+        "not_fully_contained": 39,
+        "not_fully_contained_rate": 0.019278299555116164,
+        "partial_only": 39,
+        "partial_only_rate": 0.019278299555116164,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": 400,
+      "overlap_percent": 10,
+      "statistics": {
+        "chunk_count": 1097,
+        "chunks_per_document_max": 84,
+        "chunks_per_document_mean": 14.246753246753247,
+        "document_count": 77,
+        "length_max": 4000,
+        "length_mean": 3868.3819507748403,
+        "length_min": 422,
+        "length_p50": 4000,
+        "length_p95": 4000,
+        "total_chunk_characters": 4243615
+      }
+    },
+    {
+      "chunk_size": 4000,
+      "execution_seconds": 0.016574500001297565,
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.9930795847750865,
+        "fully_contained": 2009,
+        "mean_best_overlap_fraction": 0.9991926550539706,
+        "not_fully_contained": 14,
+        "not_fully_contained_rate": 0.006920415224913495,
+        "partial_only": 14,
+        "partial_only_rate": 0.006920415224913495,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": 800,
+      "overlap_percent": 20,
+      "statistics": {
+        "chunk_count": 1220,
+        "chunks_per_document_max": 94,
+        "chunks_per_document_mean": 15.844155844155845,
+        "document_count": 77,
+        "length_max": 4000,
+        "length_mean": 3893.4549180327867,
+        "length_min": 808,
+        "length_p50": 4000,
+        "length_p95": 4000,
+        "total_chunk_characters": 4750015
+      }
+    }
+  ],
+  "schema_version": 1,
+  "source_sha256": {
+    "pyproject.toml": "0e30e25edab83eaa4abc41695eecb9ea21d9ed1c8b19441ec99dfebc0436b302",
+    "scripts/benchmark_chunking.py": "871252b1f681745bb6730bcb0976cf4345f73d5017a3aa4ba913a6dbf29ee3a8",
+    "src/clauselens/chunking.py": "ca3cb749bf8196bb3d722c8aaa5fbf4b4c9b4cb61bbb695026be554308589bd8",
+    "src/clauselens/chunking_eval.py": "56e35a209a8b59e295dfaf4d434ead14cd8cb73338b36da8c528fbd31c94e482",
+    "src/clauselens/data.py": "690d4f29682751c99d4ac6817c73e92e9d5375cd50ea1975e4207becee470893",
+    "uv.lock": "a72f05f586b2c6058179292bb8af49fc3ada35b49b2fbd8ec0658c23afe57dd6"
+  },
+  "working_tree_dirty": false
+}

@@ -40,6 +40,44 @@ memory and overlap duplicates text. This milestone adds no retrieval, tokenizati
 clause-aware boundaries, or annotation-based chunk selection. Offsets refer to the
 exact supplied Python string, not original file bytes or PDF coordinates.
 
+## Chunking benchmark
+
+```sh
+uv run --locked --extra dev python scripts/benchmark_chunking.py \
+  --output reports/chunking-validation.json
+```
+
+Defaults compare character sizes 500, 1000, 2000, 4000 and overlap percentages
+0, 10, 20. Override with `--sizes 1000 2000 --overlap-percent 10 20`,
+`--dataset path/to/CUADv1.json`, or `--validation-percent 20`. Percentages become
+integer character overlaps using floor division. Run from the repository root.
+
+The original `split_by_contract` is applied first. Only its training contracts
+are eligible for validation: SHA-256 of `clauselens-validation-v1` followed by
+a NUL character and the exact title, interpreted as an integer modulo 100, must
+be below the validation percentage. Remaining training contracts form the fit
+partition. Never use the held-out partition for selecting these parameters.
+
+Metrics count each nonempty answer annotation once, including repeated spans:
+full containment means an entire answer lies in one chunk; partial-only means
+some positive intersection but no full containment; uncovered means no positive
+intersection. These three counts partition the answer spans. Not-fully-contained
+counts both partial-only and uncovered spans. Best overlap is the maximum
+single-chunk intersection length divided by answer length. Rates are micro
+averages over annotations, not averages of document/category scores; no-answer
+questions are excluded. Empty denominators are JSON null. Invalid validation
+annotations fail the benchmark rather than silently disappearing.
+
+Reports contain dataset byte SHA-256, configuration, partition counts and title
+list fingerprint, Git SHA, dirty status (including untracked files), relevant
+source/dependency-file fingerprints, Python version, UTC timestamp, per-config
+and total elapsed seconds, measured metrics, and chunk statistics. Percentiles
+use nearest rank. Reports contain no contract text, answer text, or titles.
+Deterministic inputs reproduce metrics; timestamps and timings naturally vary.
+Dirty status and file hashes identify uncommitted implementations; preserve the
+matching source files to reproduce them. See `reports/chunking-validation.md`
+for the initial comparison and limitations.
+
 ## Setup
 
 Install uv and ensure Python 3.12 is available. From the repository root:
