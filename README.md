@@ -42,6 +42,90 @@ exact supplied Python string, not original file bytes or PDF coordinates.
 
 ## Chunking benchmark
 
+### Model-aware token chunks
+
+The token path uses `tokenizers==0.22.1` without Transformers, PyTorch, LangChain,
+model weights, or a vector database. It is CPU-based and runs on Apple Silicon.
+The chosen tokenizer is compatible with
+[BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5), a local
+English embedding candidate with a 512-token input limit. MiniLM-L6-v2 was also
+considered, but its standard sentence-transformer configuration limits inputs to
+256 tokens; tiktoken is not the tokenizer for these BERT-family models. A full
+Transformers dependency is unnecessary for this milestone.
+
+Explicitly obtain only the revision-pinned tokenizer and three configuration files:
+
+```sh
+uv run --locked python scripts/download_tokenizer.py
+uv run --locked --extra dev python scripts/benchmark_chunking.py --mode tokens \
+  --tokenizer-directory data/tokenizers/bge-small-en-v1.5 \
+  --output reports/token-chunking-validation.json
+```
+
+No downloads occur during chunking, benchmarking, or standard CI. The ignored
+artifact directory can be copied from another machine. The loader checks all
+four SHA-256 fingerprints against revision
+`5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`. Its model config, tokenizer config,
+and sentence-transformer config agree on 512 positions/input tokens.
+
+`OffsetTokenizer` exposes content-token character offsets, total input count,
+special-token overhead, and maximum input length. `LocalTokenizer` wraps a cloned
+HF tokenizer with truncation and padding disabled. `chunk_document_tokens` keeps
+the immutable `Chunk` model and existing v1 source/span identifier format; the
+character chunker is unchanged. Neither chunker reads annotations.
+
+Token budgets 128/256/512 include `[CLS]` and `[SEP]`, leaving 126/254/510 content
+tokens. Overlap percentages use floor(content capacity × percent / 100).
+Source slices retain leading/trailing whitespace and token-ignored characters;
+inter-token gaps attach to the preceding window. A nonempty token-free document
+produces one exact chunk; an empty document produces none. Token offsets must be
+ordered Python character intervals, not byte offsets. Positive source overlaps
+are grouped transitively into indivisible boundary groups. A normalized Hangul
+syllable can produce two or three tokens with the same offset: group cost is the
+number of original tokens, not one token per group. Touching spans stay separate.
+
+Each candidate slice is re-tokenized: a WordPiece continuation can expand when
+isolated from its prefix. Windows shrink until their actual input counts fit.
+Requested overlap targets original-document token indices, not independently
+re-tokenized shared text. A target inside an indivisible group rounds toward its
+beginning; a strict advance to the next group guarantees progress. Realized
+original-index overlap may therefore be higher or lower than requested. The
+shared text can tokenize differently on its own and has no requested-overlap
+upper bound. If even one indivisible group cannot fit after re-tokenization,
+chunking raises an explicit error. No silent truncation occurs.
+The adapter normalizes internally for counting but source text is never decoded,
+normalized, or rewritten. Character/grapheme boundaries are not guaranteed.
+Unknown tokens can hide lexical detail despite a low token count. Other tokenizer
+families with out-of-order or byte offsets need a separate adapter/strategy.
+
+To audit the existing character baseline against the same model limit:
+
+```sh
+uv run --locked --extra dev python scripts/benchmark_chunking.py \
+  --sizes 4000 --overlap-percent 20 \
+  --tokenizer-directory data/tokenizers/bge-small-en-v1.5 \
+  --output reports/character-baseline-token-audit.json
+```
+
+Schema v3 includes model/revision/artifact hashes, tokenizer library version, tokenizer
+load time, total token-length statistics (including specials), and violation counts.
+The inherited `chunk_sizes` field is interpreted by `configuration.mode`; token
+results also record `token_budget` and `requested_overlap_original_tokens`.
+`measured_overlap_statistics` separately summarizes adjacent shared slices in
+characters, original-document tokens, and re-tokenized content tokens (special
+tokens excluded), with min/mean/p50/p95/max and counts above/below the request.
+Each original token intersecting a shared slice is counted, including repeated
+source offsets; character cuts may intersect only part of an original token.
+Character violations use
+the model limit; token violations use the requested budget. Timed runs include
+chunk construction, recounting, and span evaluation; tokenizer loading is timed
+separately. Token chunk results are coverage measurements, not embedding quality.
+Passage chunks use no query instruction; any future passage prefix must be budgeted
+and re-counted. Unit tests use an offline WordPiece fixture, not downloaded models.
+See [token benchmark results](reports/token-chunking-validation.md).
+
+### Character chunks
+
 ```sh
 uv run --locked --extra dev python scripts/benchmark_chunking.py \
   --output reports/chunking-validation.json
