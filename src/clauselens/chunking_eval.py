@@ -6,6 +6,37 @@ from collections.abc import Iterable
 
 from clauselens.chunking import Chunk
 from clauselens.data import Contract, split_by_contract
+from clauselens.tokenization import OffsetTokenizer
+
+
+def chunk_overlap_lengths(
+    text: str, chunks: list[Chunk], tokenizer: OffsetTokenizer
+) -> dict[str, list[int]]:
+    """Measure adjacent shared slices; re-tokenized counts exclude specials.
+
+    Original token counts include every original token whose source span has
+    positive intersection with the shared slice. With token-group boundaries,
+    intersecting tokens are wholly inside it. Character cuts may intersect only
+    part of a token. All tokens sharing a source span count separately.
+    """
+    offsets = tokenizer.offsets(text)
+    lengths: dict[str, list[int]] = {
+        "characters": [],
+        "original_document_tokens": [],
+        "retokenized_content_tokens": [],
+    }
+    for left, right in zip(chunks, chunks[1:]):
+        start, end = max(left.start, right.start), min(left.end, right.end)
+        lengths["characters"].append(max(0, end - start))
+        lengths["original_document_tokens"].append(
+            sum(a < end and b > start for a, b in offsets) if start < end else 0
+        )
+        lengths["retokenized_content_tokens"].append(
+            tokenizer.count(text[start:end]) - tokenizer.special_tokens
+            if start < end
+            else 0
+        )
+    return lengths
 
 
 def validation_partition(
