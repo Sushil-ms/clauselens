@@ -1,0 +1,127 @@
+{
+  "configuration": {
+    "chunk_sizes": [
+      4000
+    ],
+    "mode": "characters",
+    "overlap_basis": "characters",
+    "overlap_boundary_rounding": null,
+    "overlap_percentages": [
+      20
+    ],
+    "overlap_rounding": "floor",
+    "validation_percent": 20
+  },
+  "created_at_utc": "2026-12-03T17:10:00.782782+00:00",
+  "dataset_sha256": "ed0b77d85bdf4014d7495800e8e4a70565b48ee6f8a2e5dca9cf8655dbf10eae",
+  "execution_seconds": 2.978424624991021,
+  "git_sha": "09d054277a8a00768a05bd0ed5289c43161b5a5b",
+  "partition": {
+    "fit_count": 335,
+    "held_out_rule": "int(sha256(title),16) % 100 < 20; excluded from evaluation",
+    "validation_count": 77,
+    "validation_rule": "int(sha256('clauselens-validation-v1\\0' + title),16) % 100 < validation_percent; original train only",
+    "validation_titles_sha256": "05aa0227bdc81fb17de05e2b8ecc23da2068b11491bad60ccb25c9b269a9c03d"
+  },
+  "python_version": "3.12.16",
+  "results": [
+    {
+      "chunk_size": 4000,
+      "execution_seconds": 2.864324750000378,
+      "measured_overlap_statistics": {
+        "adjacent_pairs": 1143,
+        "characters": {
+          "max": 800,
+          "mean": 800.0,
+          "min": 800,
+          "p50": 800,
+          "p95": 800
+        },
+        "original_document_tokens": {
+          "max": 492,
+          "mean": 166.06999125109363,
+          "min": 86,
+          "p50": 161,
+          "p95": 207
+        },
+        "original_tokens_above_requested": null,
+        "original_tokens_below_requested": null,
+        "retokenized_content_tokens": {
+          "max": 492,
+          "mean": 166.7331583552056,
+          "min": 86,
+          "p50": 162,
+          "p95": 208
+        },
+        "retokenized_tokens_above_requested": null
+      },
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.9930795847750865,
+        "fully_contained": 2009,
+        "mean_best_overlap_fraction": 0.9991926550539706,
+        "not_fully_contained": 14,
+        "not_fully_contained_rate": 0.006920415224913495,
+        "partial_only": 14,
+        "partial_only_rate": 0.006920415224913495,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": 800,
+      "overlap_percent": 20,
+      "requested_overlap_original_tokens": null,
+      "statistics": {
+        "chunk_count": 1220,
+        "chunks_per_document_max": 94,
+        "chunks_per_document_mean": 15.844155844155845,
+        "document_count": 77,
+        "length_max": 4000,
+        "length_mean": 3893.4549180327867,
+        "length_min": 808,
+        "length_p50": 4000,
+        "length_p95": 4000,
+        "total_chunk_characters": 4750015
+      },
+      "token_budget": null,
+      "token_budget_violations": 1174,
+      "token_length_statistics": {
+        "chunk_count": 1220,
+        "chunks_per_document_max": 94,
+        "chunks_per_document_mean": 15.844155844155845,
+        "document_count": 77,
+        "length_max": 2101,
+        "length_mean": 810.9139344262295,
+        "length_min": 192,
+        "length_p50": 814,
+        "length_p95": 996,
+        "total_chunk_characters": 989315
+      }
+    }
+  ],
+  "schema_version": 3,
+  "source_sha256": {
+    "pyproject.toml": "059fb188b55d885f8795de08374aa8802154ef4dada1d74c12f43f716158064b",
+    "scripts/benchmark_chunking.py": "f54ba542361da98f407f560173abe4a28b7c5f738dbd15cc6b8d9ac52442fe99",
+    "src/clauselens/chunking.py": "ca3cb749bf8196bb3d722c8aaa5fbf4b4c9b4cb61bbb695026be554308589bd8",
+    "src/clauselens/chunking_eval.py": "2c1d20c1696f9e7214d8d8aa0c5a3cffb7431edbac7a83fa7633ac93e15af025",
+    "src/clauselens/data.py": "690d4f29682751c99d4ac6817c73e92e9d5375cd50ea1975e4207becee470893",
+    "src/clauselens/token_chunking.py": "66d1c32d2b76270cf378be0148cac21c4e6e26aef8badaa9a078fde9814868c7",
+    "src/clauselens/tokenization.py": "5fe88b00792e5d99a64ddfa24bfdf378d230114dd1e2fcf15e07a5f4d72619a5",
+    "uv.lock": "e1ba7fe2bc46ebd3fa12b51b57c63974334d33bcaee19bfce5344705c742cc38"
+  },
+  "tokenizer": {
+    "artifact_sha256": {
+      "config.json": "094f8e891b932f2000c92cfc663bac4c62069f5d8af5b5278c4306aef3084750",
+      "sentence_bert_config.json": "84e39fda68ccbff05bfa723ae9c0e70e23e2ec373b76e0f8c6e71af72a693cbf",
+      "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3"
+    },
+    "max_input_tokens": 512,
+    "model": "BAAI/bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "special_tokens": 2
+  },
+  "tokenizer_load_seconds": 0.020978125001420267,
+  "tokenizers_version": "0.22.1",
+  "working_tree_dirty": false
+}
