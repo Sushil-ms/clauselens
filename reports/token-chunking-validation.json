@@ -1,0 +1,490 @@
+{
+  "configuration": {
+    "chunk_sizes": [
+      128,
+      256,
+      512
+    ],
+    "mode": "tokens",
+    "overlap_basis": "original-document content-token indices",
+    "overlap_boundary_rounding": "toward group start; strict forward progress",
+    "overlap_percentages": [
+      10,
+      20
+    ],
+    "overlap_rounding": "floor",
+    "validation_percent": 20
+  },
+  "created_at_utc": "2026-12-03T17:09:57.668050+00:00",
+  "dataset_sha256": "ed0b77d85bdf4014d7495800e8e4a70565b48ee6f8a2e5dca9cf8655dbf10eae",
+  "execution_seconds": 42.54915662499843,
+  "git_sha": "09d054277a8a00768a05bd0ed5289c43161b5a5b",
+  "partition": {
+    "fit_count": 335,
+    "held_out_rule": "int(sha256(title),16) % 100 < 20; excluded from evaluation",
+    "validation_count": 77,
+    "validation_rule": "int(sha256('clauselens-validation-v1\\0' + title),16) % 100 < validation_percent; original train only",
+    "validation_titles_sha256": "05aa0227bdc81fb17de05e2b8ecc23da2068b11491bad60ccb25c9b269a9c03d"
+  },
+  "python_version": "3.12.16",
+  "results": [
+    {
+      "chunk_size": 128,
+      "execution_seconds": 8.520655500004068,
+      "measured_overlap_statistics": {
+        "adjacent_pairs": 6937,
+        "characters": {
+          "max": 234,
+          "mean": 57.75652299264812,
+          "min": 12,
+          "p50": 59,
+          "p95": 81
+        },
+        "original_document_tokens": {
+          "max": 12,
+          "mean": 12.0,
+          "min": 12,
+          "p50": 12,
+          "p95": 12
+        },
+        "original_tokens_above_requested": 0,
+        "original_tokens_below_requested": 0,
+        "retokenized_content_tokens": {
+          "max": 14,
+          "mean": 12.007063572149343,
+          "min": 10,
+          "p50": 12,
+          "p95": 12
+        },
+        "retokenized_tokens_above_requested": 76
+      },
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.6841324765200197,
+        "fully_contained": 1384,
+        "mean_best_overlap_fraction": 0.9221131770830382,
+        "not_fully_contained": 639,
+        "not_fully_contained_rate": 0.3158675234799802,
+        "partial_only": 639,
+        "partial_only_rate": 0.3158675234799802,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": null,
+      "overlap_percent": 10,
+      "requested_overlap_original_tokens": 12,
+      "statistics": {
+        "chunk_count": 7014,
+        "chunks_per_document_max": 541,
+        "chunks_per_document_mean": 91.0909090909091,
+        "document_count": 77,
+        "length_max": 1502,
+        "length_mean": 603.9737667522098,
+        "length_min": 19,
+        "length_p50": 618,
+        "length_p95": 729,
+        "total_chunk_characters": 4236272
+      },
+      "token_budget": 128,
+      "token_budget_violations": 0,
+      "token_length_statistics": {
+        "chunk_count": 7014,
+        "chunks_per_document_max": 541,
+        "chunks_per_document_mean": 91.0909090909091,
+        "document_count": 77,
+        "length_max": 128,
+        "length_mean": 127.40518962075848,
+        "length_min": 17,
+        "length_p50": 128,
+        "length_p95": 128,
+        "total_chunk_characters": 893620
+      }
+    },
+    {
+      "chunk_size": 128,
+      "execution_seconds": 9.039102665992687,
+      "measured_overlap_statistics": {
+        "adjacent_pairs": 7824,
+        "characters": {
+          "max": 401,
+          "mean": 120.02172801635992,
+          "min": 25,
+          "p50": 123,
+          "p95": 158
+        },
+        "original_document_tokens": {
+          "max": 25,
+          "mean": 25.0,
+          "min": 25,
+          "p50": 25,
+          "p95": 25
+        },
+        "original_tokens_above_requested": 0,
+        "original_tokens_below_requested": 0,
+        "retokenized_content_tokens": {
+          "max": 27,
+          "mean": 25.004856850715747,
+          "min": 22,
+          "p50": 25,
+          "p95": 25
+        },
+        "retokenized_tokens_above_requested": 77
+      },
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.7197231833910035,
+        "fully_contained": 1456,
+        "mean_best_overlap_fraction": 0.9366265685795214,
+        "not_fully_contained": 567,
+        "not_fully_contained_rate": 0.28027681660899656,
+        "partial_only": 567,
+        "partial_only_rate": 0.28027681660899656,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": null,
+      "overlap_percent": 20,
+      "requested_overlap_original_tokens": 25,
+      "statistics": {
+        "chunk_count": 7901,
+        "chunks_per_document_max": 611,
+        "chunks_per_document_mean": 102.6103896103896,
+        "document_count": 77,
+        "length_max": 1439,
+        "length_mean": 604.3114795595494,
+        "length_min": 55,
+        "length_p50": 618,
+        "length_p95": 729,
+        "total_chunk_characters": 4774665
+      },
+      "token_budget": 128,
+      "token_budget_violations": 0,
+      "token_length_statistics": {
+        "chunk_count": 7901,
+        "chunks_per_document_max": 611,
+        "chunks_per_document_mean": 102.6103896103896,
+        "document_count": 77,
+        "length_max": 128,
+        "length_mean": 127.54575370206302,
+        "length_min": 28,
+        "length_p50": 128,
+        "length_p95": 128,
+        "total_chunk_characters": 1007739
+      }
+    },
+    {
+      "chunk_size": 256,
+      "execution_seconds": 7.03712424999685,
+      "measured_overlap_statistics": {
+        "adjacent_pairs": 3430,
+        "characters": {
+          "max": 290,
+          "mean": 120.42303206997084,
+          "min": 25,
+          "p50": 123,
+          "p95": 157
+        },
+        "original_document_tokens": {
+          "max": 25,
+          "mean": 25.0,
+          "min": 25,
+          "p50": 25,
+          "p95": 25
+        },
+        "original_tokens_above_requested": 0,
+        "original_tokens_below_requested": 0,
+        "retokenized_content_tokens": {
+          "max": 27,
+          "mean": 25.011078717201165,
+          "min": 23,
+          "p50": 25,
+          "p95": 25
+        },
+        "retokenized_tokens_above_requested": 60
+      },
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.8581314878892734,
+        "fully_contained": 1736,
+        "mean_best_overlap_fraction": 0.9709138613519126,
+        "not_fully_contained": 287,
+        "not_fully_contained_rate": 0.14186851211072665,
+        "partial_only": 287,
+        "partial_only_rate": 0.14186851211072665,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": null,
+      "overlap_percent": 10,
+      "requested_overlap_original_tokens": 25,
+      "statistics": {
+        "chunk_count": 3507,
+        "chunks_per_document_max": 270,
+        "chunks_per_document_mean": 45.54545454545455,
+        "document_count": 77,
+        "length_max": 2694,
+        "length_mean": 1211.4816082121472,
+        "length_min": 62,
+        "length_p50": 1244,
+        "length_p95": 1440,
+        "total_chunk_characters": 4248666
+      },
+      "token_budget": 256,
+      "token_budget_violations": 0,
+      "token_length_statistics": {
+        "chunk_count": 3507,
+        "chunks_per_document_max": 270,
+        "chunks_per_document_mean": 45.54545454545455,
+        "document_count": 77,
+        "length_max": 256,
+        "length_mean": 253.5218135158255,
+        "length_min": 28,
+        "length_p50": 256,
+        "length_p95": 256,
+        "total_chunk_characters": 889101
+      }
+    },
+    {
+      "chunk_size": 256,
+      "execution_seconds": 7.044154832998174,
+      "measured_overlap_statistics": {
+        "adjacent_pairs": 3847,
+        "characters": {
+          "max": 598,
+          "mean": 240.54925916298416,
+          "min": 50,
+          "p50": 246,
+          "p95": 302
+        },
+        "original_document_tokens": {
+          "max": 50,
+          "mean": 50.0,
+          "min": 50,
+          "p50": 50,
+          "p95": 50
+        },
+        "original_tokens_above_requested": 0,
+        "original_tokens_below_requested": 0,
+        "retokenized_content_tokens": {
+          "max": 51,
+          "mean": 50.00675851312711,
+          "min": 48,
+          "p50": 50,
+          "p95": 50
+        },
+        "retokenized_tokens_above_requested": 52
+      },
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.9095402867029164,
+        "fully_contained": 1840,
+        "mean_best_overlap_fraction": 0.9823582768725369,
+        "not_fully_contained": 183,
+        "not_fully_contained_rate": 0.09045971329708354,
+        "partial_only": 183,
+        "partial_only_rate": 0.09045971329708354,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": null,
+      "overlap_percent": 20,
+      "requested_overlap_original_tokens": 50,
+      "statistics": {
+        "chunk_count": 3924,
+        "chunks_per_document_max": 303,
+        "chunks_per_document_mean": 50.96103896103896,
+        "document_count": 77,
+        "length_max": 2634,
+        "length_mean": 1213.3047910295618,
+        "length_min": 69,
+        "length_p50": 1243,
+        "length_p95": 1441,
+        "total_chunk_characters": 4761008
+      },
+      "token_budget": 256,
+      "token_budget_violations": 0,
+      "token_length_statistics": {
+        "chunk_count": 3924,
+        "chunks_per_document_max": 303,
+        "chunks_per_document_mean": 50.96103896103896,
+        "document_count": 77,
+        "length_max": 256,
+        "length_mean": 253.9559123343527,
+        "length_min": 54,
+        "length_p50": 256,
+        "length_p95": 256,
+        "total_chunk_characters": 996523
+      }
+    },
+    {
+      "chunk_size": 512,
+      "execution_seconds": 5.12895962499897,
+      "measured_overlap_statistics": {
+        "adjacent_pairs": 1684,
+        "characters": {
+          "max": 718,
+          "mean": 244.95368171021377,
+          "min": 51,
+          "p50": 252,
+          "p95": 306
+        },
+        "original_document_tokens": {
+          "max": 51,
+          "mean": 51.0,
+          "min": 51,
+          "p50": 51,
+          "p95": 51
+        },
+        "original_tokens_above_requested": 0,
+        "original_tokens_below_requested": 0,
+        "retokenized_content_tokens": {
+          "max": 52,
+          "mean": 51.00890736342043,
+          "min": 49,
+          "p50": 51,
+          "p95": 51
+        },
+        "retokenized_tokens_above_requested": 26
+      },
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.9530400395452299,
+        "fully_contained": 1928,
+        "mean_best_overlap_fraction": 0.9928639732346497,
+        "not_fully_contained": 95,
+        "not_fully_contained_rate": 0.04695996045477014,
+        "partial_only": 95,
+        "partial_only_rate": 0.04695996045477014,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": null,
+      "overlap_percent": 10,
+      "requested_overlap_original_tokens": 51,
+      "statistics": {
+        "chunk_count": 1761,
+        "chunks_per_document_max": 135,
+        "chunks_per_document_mean": 22.87012987012987,
+        "document_count": 77,
+        "length_max": 4893,
+        "length_mean": 2412.3321976149914,
+        "length_min": 178,
+        "length_p50": 2484,
+        "length_p95": 2839,
+        "total_chunk_characters": 4248117
+      },
+      "token_budget": 512,
+      "token_budget_violations": 0,
+      "token_length_statistics": {
+        "chunk_count": 1761,
+        "chunks_per_document_max": 135,
+        "chunks_per_document_mean": 22.87012987012987,
+        "document_count": 77,
+        "length_max": 512,
+        "length_mean": 502.9642248722317,
+        "length_min": 54,
+        "length_p50": 512,
+        "length_p95": 512,
+        "total_chunk_characters": 885720
+      }
+    },
+    {
+      "chunk_size": 512,
+      "execution_seconds": 5.583166625001468,
+      "measured_overlap_statistics": {
+        "adjacent_pairs": 1896,
+        "characters": {
+          "max": 1021,
+          "mean": 491.30432489451476,
+          "min": 120,
+          "p50": 500,
+          "p95": 596
+        },
+        "original_document_tokens": {
+          "max": 102,
+          "mean": 102.0,
+          "min": 102,
+          "p50": 102,
+          "p95": 102
+        },
+        "original_tokens_above_requested": 0,
+        "original_tokens_below_requested": 0,
+        "retokenized_content_tokens": {
+          "max": 103,
+          "mean": 102.00527426160338,
+          "min": 100,
+          "p50": 102,
+          "p95": 102
+        },
+        "retokenized_tokens_above_requested": 23
+      },
+      "metrics": {
+        "answer_spans": 2023,
+        "containment_rate": 0.9747899159663865,
+        "fully_contained": 1972,
+        "mean_best_overlap_fraction": 0.9949440442317851,
+        "not_fully_contained": 51,
+        "not_fully_contained_rate": 0.025210084033613446,
+        "partial_only": 51,
+        "partial_only_rate": 0.025210084033613446,
+        "uncovered": 0,
+        "uncovered_rate": 0.0
+      },
+      "overlap_characters": null,
+      "overlap_percent": 20,
+      "requested_overlap_original_tokens": 102,
+      "statistics": {
+        "chunk_count": 1973,
+        "chunks_per_document_max": 151,
+        "chunks_per_document_mean": 25.623376623376622,
+        "document_count": 77,
+        "length_max": 5056,
+        "length_mean": 2416.182463253928,
+        "length_min": 243,
+        "length_p50": 2487,
+        "length_p95": 2839,
+        "total_chunk_characters": 4767128
+      },
+      "token_budget": 512,
+      "token_budget_violations": 0,
+      "token_length_statistics": {
+        "chunk_count": 1973,
+        "chunks_per_document_max": 151,
+        "chunks_per_document_mean": 25.623376623376622,
+        "document_count": 77,
+        "length_max": 512,
+        "length_mean": 503.6224024328434,
+        "length_min": 107,
+        "length_p50": 512,
+        "length_p95": 512,
+        "total_chunk_characters": 993647
+      }
+    }
+  ],
+  "schema_version": 3,
+  "source_sha256": {
+    "pyproject.toml": "059fb188b55d885f8795de08374aa8802154ef4dada1d74c12f43f716158064b",
+    "scripts/benchmark_chunking.py": "f54ba542361da98f407f560173abe4a28b7c5f738dbd15cc6b8d9ac52442fe99",
+    "src/clauselens/chunking.py": "ca3cb749bf8196bb3d722c8aaa5fbf4b4c9b4cb61bbb695026be554308589bd8",
+    "src/clauselens/chunking_eval.py": "2c1d20c1696f9e7214d8d8aa0c5a3cffb7431edbac7a83fa7633ac93e15af025",
+    "src/clauselens/data.py": "690d4f29682751c99d4ac6817c73e92e9d5375cd50ea1975e4207becee470893",
+    "src/clauselens/token_chunking.py": "66d1c32d2b76270cf378be0148cac21c4e6e26aef8badaa9a078fde9814868c7",
+    "src/clauselens/tokenization.py": "5fe88b00792e5d99a64ddfa24bfdf378d230114dd1e2fcf15e07a5f4d72619a5",
+    "uv.lock": "e1ba7fe2bc46ebd3fa12b51b57c63974334d33bcaee19bfce5344705c742cc38"
+  },
+  "tokenizer": {
+    "artifact_sha256": {
+      "config.json": "094f8e891b932f2000c92cfc663bac4c62069f5d8af5b5278c4306aef3084750",
+      "sentence_bert_config.json": "84e39fda68ccbff05bfa723ae9c0e70e23e2ec373b76e0f8c6e71af72a693cbf",
+      "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3"
+    },
+    "max_input_tokens": 512,
+    "model": "BAAI/bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "special_tokens": 2
+  },
+  "tokenizer_load_seconds": 0.03077229199698195,
+  "tokenizers_version": "0.22.1",
+  "working_tree_dirty": false
+}
