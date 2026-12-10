@@ -5,6 +5,7 @@ import hashlib
 from pathlib import Path
 from urllib.request import urlopen
 
+from clauselens.bge_runtime import BGE_WEIGHTS_SHA256
 from clauselens.tokenization import BGE_FILES, BGE_MODEL, BGE_REVISION
 
 
@@ -13,9 +14,18 @@ def main():
     parser.add_argument(
         "--directory", type=Path, default=Path("data/tokenizers/bge-small-en-v1.5")
     )
+    parser.add_argument(
+        "--with-weights",
+        action="store_true",
+        help="also download pinned safetensors for local embedding inference",
+    )
     args = parser.parse_args()
     args.directory.mkdir(parents=True, exist_ok=True)
-    for filename, digest in BGE_FILES.items():
+    files = {
+        **BGE_FILES,
+        **({"model.safetensors": BGE_WEIGHTS_SHA256} if args.with_weights else {}),
+    }
+    for filename, digest in files.items():
         with urlopen(
             f"https://huggingface.co/{BGE_MODEL}/resolve/{BGE_REVISION}/{filename}",
             timeout=60,
