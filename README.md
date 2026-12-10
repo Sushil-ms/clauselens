@@ -7,7 +7,81 @@ This is not legal advice.
 
 Currently implemented: CUAD loading, clause category extraction, a deterministic
 contract-level train/test split, offset-preserving fixed-size chunking, and dataset
-integrity and exploration checks. Retrieval and answer generation are not implemented yet.
+integrity checks, local BGE embeddings, and contract-scoped in-memory semantic
+retrieval. Answer generation is not implemented.
+
+## Local semantic retrieval
+
+Install the optional inference dependencies and explicitly download the pinned
+tokenizer/config files plus safetensors weights (about 133 MB):
+
+```sh
+uv sync --locked --extra dev --extra embeddings
+uv run --locked --extra embeddings python scripts/download_tokenizer.py --with-weights
+uv run --locked --extra embeddings python scripts/benchmark_retrieval.py \
+  --model-directory data/tokenizers/bge-small-en-v1.5 \
+  --device auto --batch-size 16 --output reports/semantic-retrieval-validation.json
+```
+
+`embeddings` pins PyTorch 2.9.1, Transformers 4.57.3, safetensors 0.7.0, and NumPy
+2.3.5. The default dev environment and CI do not install this extra. Tests inject
+deterministic inference functions and mock the runtime; no model downloads occur
+during tests. `verify.sh` syncs only the dev extra; use `--extra embeddings` on
+subsequent inference commands to restore that optional environment.
+
+The local runtime verifies weights SHA-256
+`3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad`
+and the existing tokenizer/config fingerprints at BGE revision
+`5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`. It loads local safetensors only,
+disables remote model code, and runs float32 inference in eval/inference mode.
+`--device auto` selects available Apple Silicon MPS, otherwise CPU. Explicit MPS
+fails when unavailable; runtime errors are propagated rather than silently moving
+inference to CPU. Use `--device cpu` explicitly when needed. No embeddings or user
+contract text are sent to a remote service.
+
+`BGEEmbedder` provides batched `embed_documents` and `embed_queries`. The query
+instruction is `Represent this sentence for searching relevant passages: `;
+documents have no prefix. All inputs include the model's CLS/SEP tokens and must
+fit 512 total tokens, including the query instruction. A whole request is checked
+before inference; truncation and padding are disabled in the tokenizer, and only
+batch padding is added by the runtime. Empty lists return no vectors; blank text
+is rejected. Original text is not stripped or rewritten. CLS pooling produces
+384-dimensional vectors, followed by L2 normalization. These choices follow the
+[BGE model instructions](https://huggingface.co/BAAI/bge-small-en-v1.5).
+
+`InMemoryIndex(chunks, vectors).search(query_vector, document_id=..., k=...)`
+returns immutable `SearchHit` objects containing the original `Chunk` and cosine
+score. The contract ID is mandatory. Scores sort descending, then exact ties by
+chunk ID ascending. Zero/nonfinite vectors, duplicate IDs, invalid k, and dimension
+mismatches fail explicitly. Chunk IDs, text, and character offsets are unchanged.
+This is deterministic exact ranking for fixed vectors; CPU/MPS/library floating
+point differences can affect close scores. Similarity scores are not probabilities.
+
+The benchmark uses the existing 77 validation contracts only, with the established
+512-token / 20% overlap configuration, no query caching, and k = 1, 3, 5, 10.
+Override `--ks`, `--token-budget`, or `--overlap-percent` explicitly; never select
+them against held-out contracts. All query embeddings include unanswerable
+questions so timing reflects the entire query workload.
+
+Relevance means one chunk fully contains an annotated answer span; partial or
+multi-chunk union coverage does not count. For each answerable question,
+Recall@k is recalled annotations / its annotations, then averaged equally across
+answerable questions. Hit@k is the fraction of answerable questions with at least
+one recalled annotation. MRR is mean reciprocal first relevant rank over the
+full contract ranking; MRR@k counts ranks beyond k as zero. Misses, including
+answers no chunk fully contains, remain in denominators. Duplicate annotations
+retain their weight. Micro annotation recall is also reported separately.
+Empty-answer questions are counted but excluded from all relevance denominators;
+zero denominators produce JSON null. There is no learned abstention or generation.
+
+Reports include dataset/model/source fingerprints, Git SHA and dirty status at
+run start, device/library configuration, aggregate metrics, and actual batched
+embedding timing. Source/data changes during a run cause failure. Timings exclude
+model load and warmup (reported separately), include tokenization/transfers/L2
+normalization, and synchronize MPS. Batch p50/p95 and amortized seconds/item are
+different from individual-query latency; first full-size batch startup effects may
+remain. Raw contract text, questions, answers, embeddings, and contract titles are
+not recorded. See [measured results and limitations](reports/semantic-retrieval-validation.md).
 
 ## Document chunking
 
