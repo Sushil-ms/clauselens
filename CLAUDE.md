@@ -39,9 +39,10 @@ Grow into this layout; don't create empty folders.
 
 ## How to work with me
 
-- I'm learning. I write the core logic myself: chunker, retrieval, eval metrics, data prep for fine-tuning.
-- You handle plumbing: packaging (`pyproject.toml`), refactors, pytest setup, Docker, CI, boilerplate. For core logic, write stubs with `TODO`s and a test, not the implementation, unless I ask.
-- Explain what you changed and why, briefly, with Java/backend analogies where useful.
+- Codex owns complete production implementations, including core algorithms, integration, infrastructure, and tests.
+- Deliver fully implemented, strictly typed, deterministic code within the requested milestone. Preserve source integrity and backward compatibility.
+- Learning, coding exercises, and interview preparation happen separately in ChatGPT. Do not assign exercises, quizzes, incomplete implementations, or learning TODOs.
+- Explain architecture, implementation decisions, verification results, and limitations concisely.
 - Don't change behaviour silently during refactors: the harness and tests must still pass.
 
 ## Product guardrails

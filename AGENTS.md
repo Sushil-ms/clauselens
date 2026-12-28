@@ -3,10 +3,10 @@
 Read and follow `CLAUDE.md` before working in this repository. It remains the
 source of truth for project conventions, data handling, split rules, and guardrails.
 
-Preserve the learner/assistant ownership boundary: the learner implements core
-algorithms (chunking, retrieval, evaluation metrics, and fine-tuning data prep).
-Codex assists with scaffolding, tests, debugging, and infrastructure. For core
-logic, provide TODO stubs, tests, and guidance unless explicitly asked to implement it.
+Codex is responsible for complete production implementations, including core
+algorithms, infrastructure, integration, and tests. Deliver strictly typed,
+deterministic code within the approved milestone. Do not assign exercises,
+quizzes, incomplete implementations, or learning TODOs.
 
 Use Python 3.12 and uv with the project `.venv`. See `README.md` for setup and
 validation commands. Run `./scripts/verify.sh` after changes: formatting, linting,

@@ -8,7 +8,226 @@ This is not legal advice.
 Currently implemented: CUAD loading, clause category extraction, a deterministic
 contract-level train/test split, offset-preserving fixed-size chunking, and dataset
 integrity checks, local BGE embeddings, and contract-scoped in-memory semantic
-retrieval. Answer generation is not implemented.
+retrieval, and citation-validated RAG orchestration with a simulated offline demo.
+A real generation provider is not integrated.
+
+## RAG architecture and public interfaces
+
+```mermaid
+flowchart TD
+    A[Authorized contract ID and question] --> B[Input and request-budget preflight]
+    B --> C[Injected query Embedder]
+    C --> D[Contract-scoped Retriever / InMemoryIndex]
+    E[Original sources and chunk manifest] --> F[Scope and source validation]
+    D --> F
+    F --> G[Whole-chunk context assembly and request token counter]
+    G --> H{Usable evidence?}
+    H -->|No| I[Insufficient-evidence Answer]
+    H -->|Yes| J[Trusted system instructions + untrusted JSON user data]
+    J --> K[Injected LLM; built-in demo uses FakeLLM]
+    K --> L[Strict JSON and citation/source validation]
+    L --> M[Answer or sanitized failure]
+    B -.-> N[Separate content-free telemetry]
+    L -.-> N
+```
+
+| Interface | Responsibility |
+|---|---|
+| `Evidence`, `Citation`, `Answer` | Frozen validated domain values; exact character spans and explicit answer/abstention states |
+| `Embedder` | Document/query vectors from the same model configuration |
+| `Retriever.search` | Ranked, contract-scoped hits; `InMemoryIndex` provides cosine ranking with ID tie-breaking |
+| `RequestTokenCounter.count_request` | Actual generation-model tokenizer plus complete message framing |
+| `assemble_context` / `GroundedRequest` | Deduplicated whole chunks, deterministic labels, exact JSON, final request-budget check |
+| `LLM.generate` | Explicitly injected generation; `FakeLLM` is deterministic and offline |
+| `parse_response` | Strict schema/type checks and atomic validation against selected evidence and original source |
+| `RAGPipeline.run` | Input preflight, query embedding, retrieval, selection, generation, validation, and short-circuits |
+| `RunTelemetry` / `PipelineResult` | Frozen tuples, nonnegative durations/counts and outcome consistency; no content fields |
+
+Fresh reproducible setup and offline verification (Python 3.12, uv):
+
+```sh
+uv sync --locked --extra dev
+uv run --locked --extra dev python scripts/demo_rag.py
+./scripts/verify.sh
+./scripts/verify.sh --cuad
+```
+
+The final command requires the separately supplied, ignored CUAD dataset. CI uses
+synthetic fixtures and does not download models or require a generation provider.
+
+A valid abstention is an Answer, not an error. Standalone invalid response data
+raises `ResponseValidationError`. Pipeline calls distinguish
+`InvalidApplicationInput`, `ProviderFailure`, and `InvalidModelOutput`; each carries
+aggregate telemetry. Invalid construction/configuration raises `ValueError`.
+Exceptions from injected providers are sanitized without retrying or converting
+them to insufficient evidence. Invalid clock durations fail instead of inventing
+zero measurements. Timing measures completed/failed query stages, not prior index
+preparation or end-user network latency.
+
+Security boundaries: application callers must authorize each contract ID before
+calling the pipeline. Contract scoping is isolation, not an authentication system.
+Injected providers/counters/retrievers are trusted application code, not sandboxed
+plugins. Only the built-in offline demo guarantees no transmission; approving a
+remote provider means explicitly approving its data flow. Do not log Answer,
+Evidence, source manifests, provider exceptions, or captured traceback locals.
+Default telemetry/public failures contain no questions, source text, raw responses,
+embeddings, or document IDs. Counts and timing may still be sensitive metadata.
+Python frozen values prevent ordinary mutation, not deliberate reflective tampering.
+
+Compatibility boundary: the manifest checks source text, offsets and contract IDs,
+not vector/model identity. `InMemoryIndex` rejects dimension mismatches, but vectors
+from different same-dimensional models cannot be detected by these protocols.
+Build index/query embeddings with the same pinned model and tokenizer. A real
+provider integration needs an explicit compatibility manifest, matching request
+counter/chat template and enforced output limit, deadlines, and an approved data
+policy. Those integrations are future work, not implemented or evaluated here.
+
+Decision record: [provider-independent orchestration](docs/decisions/0001-provider-independent-rag.md).
+
+## Grounded request assembly
+
+The RAG models, prompt builder, strict response parser, and injected orchestration
+are available. The existing retrieval interface is
+unchanged. `assemble_context` in `clauselens.context` accepts ranked `SearchHit`
+values, a contract ID, question, context-window limit, reserved output tokens,
+and an injected `RequestTokenCounter`.
+
+The counter must implement `count_request(system=..., user=...)` using the actual
+generation model tokenizer and its complete message template, including special
+tokens, role framing and assistant-generation prefix. BGE token counts are not
+used for this budget. Test counters are synthetic and do not measure real model
+capacity. A future provider adapter must send these exact system/user messages,
+use the same framing as its counter, and enforce the reserved maximum output.
+
+Selection validates all hits first, including those that would exceed the budget.
+Cross-contract hits and repeated chunk IDs with different text, coordinates,
+metadata or scores fail explicitly. Identical repeats retain their first position.
+Remaining hits keep their supplied retrieval ranking. Each whole chunk is tried
+in order; oversized chunks are skipped and later smaller chunks may fit. Labels
+E1, E2, ... are assigned consecutively to admitted chunks. No chunk is trimmed,
+normalized, merged, or decoded. Distinct overlapping chunks are retained.
+
+Each candidate request is serialized as deterministic JSON and counted together
+with the fixed system instructions and response schema. A final recount verifies
+input tokens plus reserved output tokens fit the context window. Invalid budgets
+or counters fail explicitly. Instructions/questions that cannot fit raise
+`ContextBudgetError`. An empty selection is a valid request whose instructions
+require insufficient-evidence abstention; it is not a model-generated Answer yet.
+
+The greedy policy preserves relative rank, but does not maximize total evidence
+or guarantee that the most useful combination fits. Recounting whole requests
+costs more than adding isolated chunk counts, but accounts for token-boundary and
+serialization effects. Counters must be deterministic and accurate for the chosen
+provider; this interface cannot establish those properties by itself.
+
+Trusted system instructions contain the expected JSON response schema. Question
+and exact contract text appear only as untrusted JSON data in the user message.
+Instructions require exact quoted citations with absolute half-open character
+offsets and forbid fabricated evidence. JSON escaping prevents data from breaking
+the JSON structure; it does not guarantee that a model resists prompt injection.
+Later response validation must check selected-evidence membership, source slices,
+and answer consistency. Semantic support is not proved by a valid citation.
+No provider is selected, no request is transmitted, and no model is downloaded.
+
+## Structured response validation
+
+`parse_response` in `clauselens.responses` accepts raw response text, the assembled
+`GroundedRequest`, the application-selected document ID, and original source text.
+It returns the existing immutable `Answer` only after all required citations pass.
+Valid insufficient-evidence abstention is an `AnswerState.ABSTAINED` result;
+malformed output raises `ResponseValidationError` and is never converted to
+ordinary abstention. No malformed output is repaired or searched for a JSON block.
+
+JSON decoding rejects duplicate keys at every level, unknown/missing fields,
+nonfinite numbers, invalid Unicode, trailing content, and incorrect types (including
+boolean or floating-point citation offsets). Responses default to a 65,536 UTF-8
+byte limit, configurable up to 1 MiB; nesting is limited to 32 levels. These bounds
+are independent of the model output-token reservation. Requests have a separate
+1 MiB serialized-payload bound and validate immutable evidence, unique identities,
+contract isolation, canonical payload correspondence, and token-accounting values.
+Actual token counts still depend on the injected generation counter.
+
+Only evidence retained in the assembled request is citable. Labels resolve to the
+original immutable Evidence/SearchHit/Chunk objects. Model-supplied document IDs
+must equal application state; chunk IDs or other citation metadata are forbidden.
+All selected chunk text must match the original document at its stored coordinates.
+Every citation must use absolute, nonempty, half-open character offsets within its
+chunk and an exact quote matching both chunk and source. Repeated text is resolved
+solely by the supplied offsets; there is no first-match search or normalization.
+Any failed citation rejects the entire response before a result can escape.
+
+Errors use fixed diagnostic messages without source text, response fragments,
+unknown keys, or model identifiers. Decoder exceptions retaining raw text are not
+chained into public failures, and the parser does not log responses or contracts.
+
+The current schema contains one answer-text field and a response-level citation
+list. Answers without citations are rejected. Exact citation provenance does not
+establish semantic entailment or factual correctness, and cannot prove that every
+claim inside a multi-claim answer is supported. Claim-level semantic verification
+requires a separate design; this parser does not infer it from punctuation or a
+valid quote. Prompt instructions and structural validation do not guarantee model
+resistance to prompt injection. No provider calls or dataset tuning are added.
+
+## End-to-end RAG pipeline and offline demonstration
+
+`RAGPipeline` composes the existing `Embedder`, a structural `Retriever` interface
+(implemented by `InMemoryIndex`), `RequestTokenCounter`, `LLM`, context assembly,
+and strict response validation. Supply a prebuilt index, its chunk manifest, and
+original source strings. Build document embeddings once with the same embedder
+used for queries; mixing model versions is invalid. Index construction remains
+explicit so callers can reuse an index across questions. Per-query telemetry
+covers query embedding and search, not prior index preparation.
+
+The pipeline snapshots source/manifest state and verifies every chunk against the
+original source at construction. It validates contract identity, question, k and
+question/instruction budget before query inference. An empty contract manifest
+short-circuits before embedding; empty search results or no chunks fitting the
+budget short-circuit before generation. Retrieval results must match the registered
+manifest and contract. The supplied ranking remains unchanged. Every generated
+response passes strict citation/source validation before an Answer is returned.
+
+`PipelineResult` separates `Answer` from immutable `RunTelemetry`. Telemetry records
+monotonic stage durations, retrieved/selected chunk counts, request input tokens,
+reserved output tokens, and outcome. `InvalidApplicationInput`, `InvalidModelOutput`,
+and `ProviderFailure` carry only sanitized status and telemetry. A legitimate
+insufficient-evidence abstention is a successful domain result. No automatic
+retries, provider switching, logging, or remote calls are introduced. Providers
+must enforce their configured output maximum to match the pipeline reservation;
+the current LLM protocol carries system/user strings, not provider decoding options.
+
+Run the reproducible synthetic demonstration without optional inference packages,
+model weights, API keys or downloads:
+
+```sh
+uv run --locked --extra dev python scripts/demo_rag.py
+uv run --locked --extra dev pytest tests/test_pipeline.py
+./scripts/verify.sh --cuad
+```
+
+The demo explicitly simulates BOTH embeddings and generation, using the existing
+`FakeLLM` and `InMemoryIndex`. It demonstrates an exactly cited answer, no-evidence
+abstention without generation, fabricated-citation rejection, malformed-output
+rejection, and exclusion of another contract. These are integration demonstrations,
+not embedding/generation quality measurements or CUAD answer-quality benchmarks.
+Only the demo prints synthetic answer/quote text; the library does not log content.
+Applications must avoid logging domain objects or tracebacks with captured locals,
+which can contain confidential data even though public error messages are redacted.
+
+For the next provider integration, prefer an explicitly configured local model
+adapter with revision-pinned artifacts and a matching tokenizer/chat-template
+counter. It keeps contracts on the machine but requires separate runtime/weight
+installation, sufficient RAM/accelerator capacity, and real quality/latency testing.
+An explicitly approved hosted API adapter can reduce local hardware requirements
+but introduces per-call costs, network dependency, and transmission/retention
+considerations. Both require matching output limits, deadlines and provider-specific
+error handling without silent retries. Neither provider is installed, downloaded,
+or called by this milestone; hosted contract transmission requires approval.
+
+Limitations remain: citation provenance does not prove semantic entailment; model
+abstention quality is unmeasured; prompt injection is not eliminated; greedy context
+packing may omit useful evidence. An injected retriever is responsible for ranking
+determinism, and an injected counter must match the generation model. Existing
+retrieval benchmarks and dataset split definitions remain unchanged.
 
 ## Local semantic retrieval
 
@@ -298,6 +517,5 @@ exclude the local dataset and upstream CUAD reference checkout.
 
 ## Development guidance
 
-Read `CLAUDE.md` for engineering instructions and the learner/assistant ownership
-boundary. `AGENTS.md` directs Codex to the same guidance. The learner implements
-core algorithms; Codex assists with scaffolding, tests, debugging, and infrastructure.
+Read `CLAUDE.md` for engineering instructions and implementation ownership. `AGENTS.md` directs Codex to the same guidance. Codex implements complete production code, including core algorithms, infrastructure,
+and tests. Learning and interview preparation happen separately in ChatGPT.
