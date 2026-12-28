@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
+from clauselens._strict_json import load_json
 from clauselens.rag_models import Evidence, ResponseValidationError
 from clauselens.retrieval import SearchHit
 
@@ -59,6 +60,46 @@ class GroundedRequest:
     input_tokens: int
     reserved_output_tokens: int
     context_window_tokens: int
+
+    def __post_init__(self) -> None:
+        if type(self.system) is not str or self.system != SYSTEM_INSTRUCTIONS:
+            raise ResponseValidationError("invalid request instructions")
+        if type(self.evidence) is not tuple or any(
+            type(e) is not Evidence for e in self.evidence
+        ):
+            raise ResponseValidationError("request evidence must be an immutable tuple")
+        if any(
+            type(n) is not int
+            for n in (
+                self.input_tokens,
+                self.reserved_output_tokens,
+                self.context_window_tokens,
+            )
+        ) or not (
+            self.input_tokens >= 0
+            and 0 < self.reserved_output_tokens < self.context_window_tokens
+            and self.input_tokens + self.reserved_output_tokens
+            <= self.context_window_tokens
+        ):
+            raise ResponseValidationError("invalid request token accounting")
+        payload = load_json(self.user, max_bytes=1048576)
+        if type(payload) is not dict or set(payload) != {
+            "document_id",
+            "question",
+            "evidence",
+        }:
+            raise ResponseValidationError("invalid request payload")
+        document_id, question = payload["document_id"], payload["question"]
+        if any(type(v) is not str or not v.strip() for v in (document_id, question)):
+            raise ResponseValidationError("invalid request identity or question")
+        if len({e.label for e in self.evidence}) != len(self.evidence) or len(
+            {e.hit.chunk.chunk_id for e in self.evidence}
+        ) != len(self.evidence):
+            raise ResponseValidationError("duplicate request evidence identity")
+        if any(e.hit.chunk.document_id != document_id for e in self.evidence):
+            raise ResponseValidationError("cross-contract request evidence")
+        if self.user != _serialize(document_id, question, self.evidence):
+            raise ResponseValidationError("request payload and evidence disagree")
 
 
 def _serialize(document_id: str, question: str, evidence: tuple[Evidence, ...]) -> str:
