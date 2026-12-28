@@ -12,8 +12,8 @@ retrieval. Answer generation is not implemented.
 
 ## Grounded request assembly
 
-The RAG models, prompt builder, and strict response parser are available; generation
-orchestration remains a separate milestone. The existing retrieval interface is
+The RAG models, prompt builder, strict response parser, and injected orchestration
+are available. The existing retrieval interface is
 unchanged. `assemble_context` in `clauselens.context` accepts ranked `SearchHit`
 values, a contract ID, question, context-window limit, reserved output tokens,
 and an injected `RequestTokenCounter`.
@@ -93,6 +93,67 @@ claim inside a multi-claim answer is supported. Claim-level semantic verificatio
 requires a separate design; this parser does not infer it from punctuation or a
 valid quote. Prompt instructions and structural validation do not guarantee model
 resistance to prompt injection. No provider calls or dataset tuning are added.
+
+## End-to-end RAG pipeline and offline demonstration
+
+`RAGPipeline` composes the existing `Embedder`, a structural `Retriever` interface
+(implemented by `InMemoryIndex`), `RequestTokenCounter`, `LLM`, context assembly,
+and strict response validation. Supply a prebuilt index, its chunk manifest, and
+original source strings. Build document embeddings once with the same embedder
+used for queries; mixing model versions is invalid. Index construction remains
+explicit so callers can reuse an index across questions. Per-query telemetry
+covers query embedding and search, not prior index preparation.
+
+The pipeline snapshots source/manifest state and verifies every chunk against the
+original source at construction. It validates contract identity, question, k and
+question/instruction budget before query inference. An empty contract manifest
+short-circuits before embedding; empty search results or no chunks fitting the
+budget short-circuit before generation. Retrieval results must match the registered
+manifest and contract. The supplied ranking remains unchanged. Every generated
+response passes strict citation/source validation before an Answer is returned.
+
+`PipelineResult` separates `Answer` from immutable `RunTelemetry`. Telemetry records
+monotonic stage durations, retrieved/selected chunk counts, request input tokens,
+reserved output tokens, and outcome. `InvalidApplicationInput`, `InvalidModelOutput`,
+and `ProviderFailure` carry only sanitized status and telemetry. A legitimate
+insufficient-evidence abstention is a successful domain result. No automatic
+retries, provider switching, logging, or remote calls are introduced. Providers
+must enforce their configured output maximum to match the pipeline reservation;
+the current LLM protocol carries system/user strings, not provider decoding options.
+
+Run the reproducible synthetic demonstration without optional inference packages,
+model weights, API keys or downloads:
+
+```sh
+uv run --locked --extra dev python scripts/demo_rag.py
+uv run --locked --extra dev pytest tests/test_pipeline.py
+./scripts/verify.sh --cuad
+```
+
+The demo explicitly simulates BOTH embeddings and generation, using the existing
+`FakeLLM` and `InMemoryIndex`. It demonstrates an exactly cited answer, no-evidence
+abstention without generation, fabricated-citation rejection, malformed-output
+rejection, and exclusion of another contract. These are integration demonstrations,
+not embedding/generation quality measurements or CUAD answer-quality benchmarks.
+Only the demo prints synthetic answer/quote text; the library does not log content.
+Applications must avoid logging domain objects or tracebacks with captured locals,
+which can contain confidential data even though public error messages are redacted.
+
+For the next provider integration, prefer an explicitly configured local model
+adapter with revision-pinned artifacts and a matching tokenizer/chat-template
+counter. It keeps contracts on the machine but requires separate runtime/weight
+installation, sufficient RAM/accelerator capacity, and real quality/latency testing.
+An explicitly approved hosted API adapter can reduce local hardware requirements
+but introduces per-call costs, network dependency, and transmission/retention
+considerations. Both require matching output limits, deadlines and provider-specific
+error handling without silent retries. Neither provider is installed, downloaded,
+or called by this milestone; hosted contract transmission requires approval.
+
+Limitations remain: citation provenance does not prove semantic entailment; model
+abstention quality is unmeasured; prompt injection is not eliminated; greedy context
+packing may omit useful evidence. An injected retriever is responsible for ranking
+determinism, and an injected counter must match the generation model. Existing
+retrieval benchmarks and dataset split definitions remain unchanged.
 
 ## Local semantic retrieval
 
