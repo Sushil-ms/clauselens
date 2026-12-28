@@ -10,6 +10,51 @@ contract-level train/test split, offset-preserving fixed-size chunking, and data
 integrity checks, local BGE embeddings, and contract-scoped in-memory semantic
 retrieval. Answer generation is not implemented.
 
+## Grounded request assembly
+
+The RAG models and prompt builder are available; generation orchestration and
+response parsing are separate milestones. The existing retrieval interface is
+unchanged. `assemble_context` in `clauselens.context` accepts ranked `SearchHit`
+values, a contract ID, question, context-window limit, reserved output tokens,
+and an injected `RequestTokenCounter`.
+
+The counter must implement `count_request(system=..., user=...)` using the actual
+generation model tokenizer and its complete message template, including special
+tokens, role framing and assistant-generation prefix. BGE token counts are not
+used for this budget. Test counters are synthetic and do not measure real model
+capacity. A future provider adapter must send these exact system/user messages,
+use the same framing as its counter, and enforce the reserved maximum output.
+
+Selection validates all hits first, including those that would exceed the budget.
+Cross-contract hits and repeated chunk IDs with different text, coordinates,
+metadata or scores fail explicitly. Identical repeats retain their first position.
+Remaining hits keep their supplied retrieval ranking. Each whole chunk is tried
+in order; oversized chunks are skipped and later smaller chunks may fit. Labels
+E1, E2, ... are assigned consecutively to admitted chunks. No chunk is trimmed,
+normalized, merged, or decoded. Distinct overlapping chunks are retained.
+
+Each candidate request is serialized as deterministic JSON and counted together
+with the fixed system instructions and response schema. A final recount verifies
+input tokens plus reserved output tokens fit the context window. Invalid budgets
+or counters fail explicitly. Instructions/questions that cannot fit raise
+`ContextBudgetError`. An empty selection is a valid request whose instructions
+require insufficient-evidence abstention; it is not a model-generated Answer yet.
+
+The greedy policy preserves relative rank, but does not maximize total evidence
+or guarantee that the most useful combination fits. Recounting whole requests
+costs more than adding isolated chunk counts, but accounts for token-boundary and
+serialization effects. Counters must be deterministic and accurate for the chosen
+provider; this interface cannot establish those properties by itself.
+
+Trusted system instructions contain the expected JSON response schema. Question
+and exact contract text appear only as untrusted JSON data in the user message.
+Instructions require exact quoted citations with absolute half-open character
+offsets and forbid fabricated evidence. JSON escaping prevents data from breaking
+the JSON structure; it does not guarantee that a model resists prompt injection.
+Later response validation must check selected-evidence membership, source slices,
+and answer consistency. Semantic support is not proved by a valid citation.
+No provider is selected, no request is transmitted, and no model is downloaded.
+
 ## Local semantic retrieval
 
 Install the optional inference dependencies and explicitly download the pinned
