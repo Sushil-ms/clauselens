@@ -42,6 +42,24 @@ class StageTiming:
     stage: str
     seconds: float
 
+    def __post_init__(self) -> None:
+        if type(self.stage) is not str or self.stage not in {
+            "preflight",
+            "embedding",
+            "retrieval",
+            "source_validation",
+            "context",
+            "generation",
+            "response_validation",
+        }:
+            raise ValueError("invalid telemetry stage")
+        if (
+            type(self.seconds) not in (int, float)
+            or not math.isfinite(self.seconds)
+            or self.seconds < 0
+        ):
+            raise ValueError("invalid stage duration")
+
 
 @dataclass(frozen=True, slots=True)
 class RunTelemetry:
@@ -52,11 +70,47 @@ class RunTelemetry:
     input_tokens: int | None
     reserved_output_tokens: int
 
+    def __post_init__(self) -> None:
+        if (
+            type(self.outcome) is not Outcome
+            or type(self.stages) is not tuple
+            or any(type(s) is not StageTiming for s in self.stages)
+        ):
+            raise ValueError("telemetry requires immutable typed values")
+        if (
+            any(
+                type(n) is not int or n < 0
+                for n in (self.retrieved_chunks, self.selected_chunks)
+            )
+            or self.selected_chunks > self.retrieved_chunks
+        ):
+            raise ValueError("invalid telemetry counts")
+        if self.input_tokens is not None and (
+            type(self.input_tokens) is not int or self.input_tokens < 0
+        ):
+            raise ValueError("invalid telemetry token count")
+        if (
+            type(self.reserved_output_tokens) is not int
+            or self.reserved_output_tokens <= 0
+        ):
+            raise ValueError("invalid telemetry reservation")
+
 
 @dataclass(frozen=True, slots=True)
 class PipelineResult:
     answer: Answer
     telemetry: RunTelemetry
+
+    def __post_init__(self) -> None:
+        if type(self.answer) is not Answer or type(self.telemetry) is not RunTelemetry:
+            raise ValueError("invalid pipeline result values")
+        expected = (
+            Outcome.ANSWERED
+            if self.answer.state is AnswerState.ANSWERED
+            else Outcome.ABSTAINED
+        )
+        if self.telemetry.outcome is not expected:
+            raise ValueError("answer and telemetry outcome disagree")
 
 
 class PipelineError(RuntimeError):
@@ -160,11 +214,7 @@ class RAGPipeline:
                 return operation()
             finally:
                 elapsed = self._clock() - start
-                stages.append(
-                    StageTiming(
-                        name, max(0.0, elapsed) if math.isfinite(elapsed) else 0.0
-                    )
-                )
+                stages.append(StageTiming(name, elapsed))
 
         def provider(name: str, operation: Callable[[], T]) -> T:
             try:

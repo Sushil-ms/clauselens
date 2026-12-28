@@ -296,3 +296,39 @@ def test_generation_failure_retains_only_aggregate_counts():
     assert t.retrieved_chunks == t.selected_chunks == 1
     assert t.input_tokens > 0
     assert t.stages[-1].stage == "generation"
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"stages": []},
+        {"stages": ([],)},
+        {"outcome": "answered"},
+        {"selected_chunks": 2},
+        {"retrieved_chunks": True},
+        {"input_tokens": -1},
+        {"reserved_output_tokens": 0},
+    ],
+)
+def test_telemetry_constructor_rejects_mutable_or_invalid_values(changes):
+    from dataclasses import replace
+
+    result = make().run(document_id="doc", question="q")
+    with pytest.raises(ValueError):
+        replace(result.telemetry, **changes)
+
+
+@pytest.mark.parametrize("seconds", [-1, float("nan"), float("inf"), True])
+def test_invalid_durations_are_not_fabricated_as_zero(seconds):
+    from clauselens.pipeline import StageTiming
+
+    with pytest.raises(ValueError):
+        StageTiming("embedding", seconds)
+
+
+def test_result_rejects_contradictory_telemetry():
+    from dataclasses import replace
+
+    result = make().run(document_id="doc", question="q")
+    with pytest.raises(ValueError):
+        replace(result, telemetry=replace(result.telemetry, outcome=Outcome.ABSTAINED))

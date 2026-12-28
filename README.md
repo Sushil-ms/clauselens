@@ -8,7 +8,81 @@ This is not legal advice.
 Currently implemented: CUAD loading, clause category extraction, a deterministic
 contract-level train/test split, offset-preserving fixed-size chunking, and dataset
 integrity checks, local BGE embeddings, and contract-scoped in-memory semantic
-retrieval. Answer generation is not implemented.
+retrieval, and citation-validated RAG orchestration with a simulated offline demo.
+A real generation provider is not integrated.
+
+## RAG architecture and public interfaces
+
+```mermaid
+flowchart TD
+    A[Authorized contract ID and question] --> B[Input and request-budget preflight]
+    B --> C[Injected query Embedder]
+    C --> D[Contract-scoped Retriever / InMemoryIndex]
+    E[Original sources and chunk manifest] --> F[Scope and source validation]
+    D --> F
+    F --> G[Whole-chunk context assembly and request token counter]
+    G --> H{Usable evidence?}
+    H -->|No| I[Insufficient-evidence Answer]
+    H -->|Yes| J[Trusted system instructions + untrusted JSON user data]
+    J --> K[Injected LLM; built-in demo uses FakeLLM]
+    K --> L[Strict JSON and citation/source validation]
+    L --> M[Answer or sanitized failure]
+    B -.-> N[Separate content-free telemetry]
+    L -.-> N
+```
+
+| Interface | Responsibility |
+|---|---|
+| `Evidence`, `Citation`, `Answer` | Frozen validated domain values; exact character spans and explicit answer/abstention states |
+| `Embedder` | Document/query vectors from the same model configuration |
+| `Retriever.search` | Ranked, contract-scoped hits; `InMemoryIndex` provides cosine ranking with ID tie-breaking |
+| `RequestTokenCounter.count_request` | Actual generation-model tokenizer plus complete message framing |
+| `assemble_context` / `GroundedRequest` | Deduplicated whole chunks, deterministic labels, exact JSON, final request-budget check |
+| `LLM.generate` | Explicitly injected generation; `FakeLLM` is deterministic and offline |
+| `parse_response` | Strict schema/type checks and atomic validation against selected evidence and original source |
+| `RAGPipeline.run` | Input preflight, query embedding, retrieval, selection, generation, validation, and short-circuits |
+| `RunTelemetry` / `PipelineResult` | Frozen tuples, nonnegative durations/counts and outcome consistency; no content fields |
+
+Fresh reproducible setup and offline verification (Python 3.12, uv):
+
+```sh
+uv sync --locked --extra dev
+uv run --locked --extra dev python scripts/demo_rag.py
+./scripts/verify.sh
+./scripts/verify.sh --cuad
+```
+
+The final command requires the separately supplied, ignored CUAD dataset. CI uses
+synthetic fixtures and does not download models or require a generation provider.
+
+A valid abstention is an Answer, not an error. Standalone invalid response data
+raises `ResponseValidationError`. Pipeline calls distinguish
+`InvalidApplicationInput`, `ProviderFailure`, and `InvalidModelOutput`; each carries
+aggregate telemetry. Invalid construction/configuration raises `ValueError`.
+Exceptions from injected providers are sanitized without retrying or converting
+them to insufficient evidence. Invalid clock durations fail instead of inventing
+zero measurements. Timing measures completed/failed query stages, not prior index
+preparation or end-user network latency.
+
+Security boundaries: application callers must authorize each contract ID before
+calling the pipeline. Contract scoping is isolation, not an authentication system.
+Injected providers/counters/retrievers are trusted application code, not sandboxed
+plugins. Only the built-in offline demo guarantees no transmission; approving a
+remote provider means explicitly approving its data flow. Do not log Answer,
+Evidence, source manifests, provider exceptions, or captured traceback locals.
+Default telemetry/public failures contain no questions, source text, raw responses,
+embeddings, or document IDs. Counts and timing may still be sensitive metadata.
+Python frozen values prevent ordinary mutation, not deliberate reflective tampering.
+
+Compatibility boundary: the manifest checks source text, offsets and contract IDs,
+not vector/model identity. `InMemoryIndex` rejects dimension mismatches, but vectors
+from different same-dimensional models cannot be detected by these protocols.
+Build index/query embeddings with the same pinned model and tokenizer. A real
+provider integration needs an explicit compatibility manifest, matching request
+counter/chat template and enforced output limit, deadlines, and an approved data
+policy. Those integrations are future work, not implemented or evaluated here.
+
+Decision record: [provider-independent orchestration](docs/decisions/0001-provider-independent-rag.md).
 
 ## Grounded request assembly
 
