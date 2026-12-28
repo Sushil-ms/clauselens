@@ -298,6 +298,5 @@ exclude the local dataset and upstream CUAD reference checkout.
 
 ## Development guidance
 
-Read `CLAUDE.md` for engineering instructions and the learner/assistant ownership
-boundary. `AGENTS.md` directs Codex to the same guidance. The learner implements
-core algorithms; Codex assists with scaffolding, tests, debugging, and infrastructure.
+Read `CLAUDE.md` for engineering instructions and implementation ownership. `AGENTS.md` directs Codex to the same guidance. Codex implements complete production code, including core algorithms, infrastructure,
+and tests. Learning and interview preparation happen separately in ChatGPT.
